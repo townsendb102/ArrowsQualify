@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Arrows Qualifier — Darts Round-Robin (Bo5)</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #182028;
+      --surface-2: #212c37;
+      --border: #2c3a47;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --blue: #3b82f6;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      line-height: 1.4;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 20, 25, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+    .dot.live { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .dot.error { background: var(--danger); }
+
+    .progress-wrap {
+      max-width: 820px;
+      margin: 8px auto 0;
+      height: 5px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #34d399);
+      transition: width 0.3s ease;
+    }
+
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muted { color: var(--muted); font-size: 0.84rem; }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .pill-btn {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #052e16;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field { margin-bottom: 12px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #052e16; }
+    .btn.blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn.gold { background: var(--gold); border-color: var(--gold); color: #1f1300; }
+    .btn.danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .btn.sm { padding: 7px 11px; font-size: 0.78rem; width: auto; }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .round-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 2px 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .bye-tag {
+      font-size: 0.75rem;
+      text-transform: none;
+      letter-spacing: 0;
+      background: var(--surface-2);
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: var(--gold);
+    }
+
+    .match-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .match-card:hover { border-color: #475569; }
+    .match-card.done { border-left: 4px solid var(--accent); }
+
+    .match-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .player-name {
+      font-weight: 600;
+      font-size: 0.94rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .player-name.right { text-align: right; }
+    .player-name.winner { color: var(--accent); font-weight: 800; }
+
+    .score-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+    }
+    .score-box.pending {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gold);
+      border-style: dashed;
+      letter-spacing: 0;
+    }
+
+    .match-meta {
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 10px 7px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: rgba(15, 20, 25, 0.4);
+    }
+    td.col-player, th.col-player { text-align: left; padding-left: 10px; }
+    tr.qualifies td:first-child {
+      border-left: 4px solid var(--accent);
+      color: var(--accent);
+      font-weight: 800;
+    }
+    tr.qualifies { background: rgba(16, 185, 129, 0.06); }
+    .pos-num { font-weight: 700; color: var(--muted); }
+    .wins-col { font-weight: 800; color: var(--text); font-size: 0.92rem; }
+    .pos-diff { color: var(--accent); }
+    .neg-diff { color: #f87171; }
+
+    .bracket-match {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .bracket-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .champ-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(16, 185, 129, 0.16));
+      border: 1px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      margin-top: 12px;
+    }
+    .champ-banner .trophy { font-size: 2rem; }
+    .champ-banner .champ-name { font-size: 1.25rem; font-weight: 800; color: var(--gold); margin-top: 4px; }
+
+    .player-list-edit {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .player-edit-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 8px 6px 12px;
+      border-radius: 9px;
+    }
+    .player-edit-item span { flex: 1; font-weight: 600; font-size: 0.9rem; }
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.1rem;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+    .icon-btn:hover { color: var(--danger); }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(15, 20, 25, 0.97);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 1.2rem; line-height: 1; }
+    .nav-btn.active { color: var(--accent); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 16px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-title {
+      text-align: center;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .modal-matchup {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .score-grid-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 10px 0 6px;
+    }
+
+    .one-tap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tap-score {
+      padding: 14px 8px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tap-score.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #052e16;
+    }
+
+    .modal-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 120;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+    code {
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      color: #93c5fd;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="title-wrap">
+        <h1 id="hdr-title">Arrows Qualifier</h1>
+        <div class="subtitle" id="hdr-sub">Best of 5 · 0 / 0 Matches Played</div>
+      </div>
+      <button class="sync-pill" id="sync-pill" onclick="manualSync()" title="Tap to sync now">
+        <span class="dot" id="sync-dot"></span>
+        <span id="sync-label">Connecting...</span>
+      </button>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+  </header>
+
+  <main>
+    <!-- MATCHES VIEW -->
+    <section id="view-matches" class="view active">
+      <div class="pill-row">
+        <button class="pill-btn active" data-filter="all" onclick="setStatusFilter('all')">All</button>
+        <button class="pill-btn" data-filter="pending" onclick="setStatusFilter('pending')">To Play</button>
+        <button class="pill-btn" data-filter="done" onclick="setStatusFilter('done')">Completed</button>
+      </div>
+      <div class="filter-row">
+        <select id="filter-player" onchange="renderMatches()">
+          <option value="all">All Players</option>
+        </select>
+        <select id="filter-round" onchange="renderMatches()">
+          <option value="all">All Rounds</option>
+        </select>
+      </div>
+      <div id="matches-list"></div>
+    </section>
+
+    <!-- LEAGUE TABLE VIEW -->
+    <section id="view-table" class="view">
+      <div class="card">
+        <h2>
+          <span>Live Standings</span>
+          <button class="btn sm" onclick="copyWhatsAppTable()">Copy Summary</button>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th class="col-player">Player</th>
+                <th>P</th>
+                <th>W</th>
+                <th>L</th>
+                <th>LF</th>
+                <th>LA</th>
+                <th>LD</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin:10px 0 0; font-size:0.76rem;">
+          Top 4 advance to Playoffs. Ranked by <strong>Wins</strong>, then <strong>Legs Won (LF)</strong>, then <strong>Leg Diff (LD)</strong>, then Head-to-Head.
+        </p>
+      </div>
+    </section>
+
+    <!-- PLAYOFFS VIEW -->
+    <section id="view-playoffs" class="view">
+      <div class="card">
+        <h2>
+          <span>Top 4 Playoff Bracket</span>
+          <select id="playoff-format" onchange="changePlayoffFormat(this.value)" style="width:auto; padding:5px 8px; font-size:0.78rem;">
+            <option value="5">Best of 5 (First to 3)</option>
+            <option value="7">Best of 7 (First to 4)</option>
+            <option value="9">Best of 9 (First to 5)</option>
+          </select>
+        </h2>
+        <p class="muted" id="playoff-status-note" style="margin-top:0;"></p>
+        <div id="playoffs-container"></div>
+      </div>
+    </section>
+
+    <!-- SETUP & SYNC VIEW -->
+    <section id="view-setup" class="view">
+      <!-- Cloud Sync Card -->
+      <div class="card">
+        <h2>Multi-Phone Cloud Sync</h2>
+        <p class="muted" style="margin-top:0;">
+          Connected to your Firebase Realtime Database so anyone with the page link can submit results from their phone over days or weeks.
+        </p>
+        <div class="field">
+          <label for="cfg-fb-url">Firebase Realtime Database URL</label>
+          <input id="cfg-fb-url" type="url" placeholder="https://your-project-default-rtdb.europe-west1.firebasedatabase.app" />
+        </div>
+        <div class="field">
+          <label for="cfg-room-id">Tournament Room ID (change to start a new season)</label>
+          <input id="cfg-room-id" type="text" placeholder="e.g. arrows-qualifier-1" />
+        </div>
+        <div class="field">
+          <label for="cfg-user-name">Your Name (optional — tags scores you enter)</label>
+          <input id="cfg-user-name" type="text" placeholder="Your name" />
+        </div>
+        <div class="btn-grid">
+          <button class="btn primary" onclick="saveCloudConfig()">Save & Sync</button>
+          <button class="btn blue" onclick="copyShareLink()">Copy Player Link</button>
+        </div>
+        <div style="margin-top:8px;">
+          <button class="btn" onclick="pushLocalToCloud()">Push Current Data to Cloud</button>
+        </div>
+      </div>
+
+      <!-- Create / Manage Tournament -->
+      <div class="card">
+        <h2>Tournament Setup (4–20 Players)</h2>
+        <div class="field">
+          <label for="setup-title">Tournament Name</label>
+          <input id="setup-title" type="text" placeholder="e.g. Arrows Qualifier" />
+        </div>
+        <div class="field">
+          <label for="setup-pin">Admin PIN (optional — protects Reset/Setup)</label>
+          <input id="setup-pin" type="password" inputmode="numeric" placeholder="Leave blank for no PIN" />
+        </div>
+        <div class="field">
+          <label for="new-player-input">Add Players (4 to 20)</label>
+          <div style="display:flex; gap:8px;">
+            <input id="new-player-input" type="text" placeholder="Player name..." onkeydown="if(event.key==='Enter'){addDraftPlayer();}" />
+            <button class="btn primary sm" style="padding:0 16px;" onclick="addDraftPlayer()">Add</button>
+          </div>
+        </div>
+        <div class="muted" id="draft-count">0 / 20 players</div>
+        <div class="player-list-edit" id="draft-players-list"></div>
+        <div class="btn-grid">
+          <button class="btn gold" onclick="generateNewTournament()">Start / Regenerate League</button>
+          <button class="btn danger" onclick="clearAllScores()">Reset All Scores</button>
+        </div>
+      </div>
+
+      <!-- Export / Snapshot -->
+      <div class="card">
+        <h2>Backup & Export New HTML</h2>
+        <p class="muted" style="margin-top:0;">
+          Download a fresh standalone <code>index.html</code> with every current result baked inside it, or export/import JSON.
+        </p>
+        <div style="margin-bottom:8px;">
+          <button class="btn primary" onclick="downloadUpdatedHtml()">Download Updated index.html</button>
+        </div>
+        <div class="btn-grid">
+          <button class="btn" onclick="exportJson()">Export JSON</button>
+          <button class="btn" onclick="document.getElementById('import-file').click()">Import JSON</button>
+          <input id="import-file" type="file" accept=".json" style="display:none;" onchange="importJson(event)" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="matches" onclick="switchView('matches')">
+      <span class="ico">🎯</span>
+      <span>Matches</span>
+    </button>
+    <button class="nav-btn" data-view="table" onclick="switchView('table')">
+      <span class="ico">📊</span>
+      <span>Table</span>
+    </button>
+    <button class="nav-btn" data-view="playoffs" onclick="switchView('playoffs')">
+      <span class="ico">🏆</span>
+      <span>Playoffs</span>
+    </button>
+    <button class="nav-btn" data-view="setup" onclick="switchView('setup')">
+      <span class="ico">⚙️</span>
+      <span>Sync & Setup</span>
+    </button>
+  </nav>
+
+  <!-- One-Tap Score Modal -->
+  <div class="modal-backdrop" id="score-modal" onclick="if(event.target===this) closeScoreModal()">
+    <div class="modal-sheet">
+      <div class="modal-title" id="modal-round-label">Round 1 · Best of 5</div>
+      <div class="modal-matchup">
+        <div id="modal-p1">Player 1</div>
+        <div class="muted" style="font-size:0.85rem;">VS</div>
+        <div id="modal-p2">Player 2</div>
+      </div>
+
+      <div class="score-grid-title" id="modal-p1-win-label">Player 1 Wins</div>
+      <div class="one-tap-grid" id="modal-p1-btns"></div>
+
+      <div class="score-grid-title" id="modal-p2-win-label">Player 2 Wins</div>
+      <div class="one-tap-grid" id="modal-p2-btns"></div>
+
+      <div class="field" style="margin-top:12px; margin-bottom:0;">
+        <label for="modal-entered-by">Entered By (optional)</label>
+        <input id="modal-entered-by" type="text" placeholder="Your name or initials" />
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn danger" id="modal-clear-btn" onclick="clearModalScore()">Clear Score</button>
+        <button class="btn" onclick="closeScoreModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. PRE-CONFIGURED FIREBASE REALTIME DATABASE
+    // =========================================================================
+    const DEFAULT_CLOUD_CONFIG = /*__CLOUD_CONFIG_START__*/{
+      firebaseUrl: "https://arrowsqualify-default-rtdb.europe-west1.firebasedatabase.app",
+      tournamentId: "arrows-qualifier-1"
+    }/*__CLOUD_CONFIG_END__*/;
+
+    // Baked-in snapshot state when using "Download Updated index.html"
+    const EMBEDDED_STATE = /*__EMBEDDED_STATE_START__*/null/*__EMBEDDED_STATE_END__*/;
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    const CFG_KEY = 'darts_rr_cloud_cfg_v2';
+    const USER_KEY = 'darts_rr_user_name_v2';
+
+    let cloudConfig = loadCloudConfig();
+    let state = null;
+    let draftPlayers = [];
+    let statusFilter = 'all';
+    let activeModal = null;
+    let pollTimer = null;
+    let isSyncing = false;
+
+    function getStateStorageKey() {
+      const id = (cloudConfig.tournamentId || 'arrows-qualifier-1').replace(/[^a-zA-Z0-9_-]/g, '_');
+      return 'darts_rr_state_v2_' + id;
+    }
+
+    function sanitizeFbUrl(url) {
+      if (!url) return '';
+      return url.trim().replace(/^https?:/i, m => m.toLowerCase()).replace(/\/+$/, '');
+    }
+
+    function sanitizeRoomId(id) {
+      return (id || 'arrows-qualifier-1').trim().replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 60) || 'arrows-qualifier-1';
+    }
+
+    function loadCloudConfig() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (e) {}
+
+      const params = new URLSearchParams(window.location.search);
+      const qDb = params.get('db');
+      const qId = params.get('id');
+
+      const cfg = {
+        firebaseUrl: sanitizeFbUrl(qDb || saved.firebaseUrl || DEFAULT_CLOUD_CONFIG.firebaseUrl || ''),
+        tournamentId: sanitizeRoomId(qId || saved.tournamentId || DEFAULT_CLOUD_CONFIG.tournamentId || 'arrows-qualifier-1')
+      };
+
+      if (qDb || qId) {
+        try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+      }
+      return cfg;
+    }
+
+    function createDefaultState() {
+      const defaultPlayers = ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5', 'Player 6'];
+      return buildTournamentObject('Arrows Qualifier', defaultPlayers, '');
+    }
+
+    function buildTournamentObject(title, players, adminPin) {
+      const { matches, byes, numRounds } = generateSchedule(players);
+      const now = Date.now();
+      return {
+        meta: {
+          name: title.trim() || 'Arrows Qualifier',
+          createdAt: now,
+          updatedAt: now,
+          adminPin: adminPin || '',
+          playoffLegs: 5,
+          numRounds
+        },
+        players: [...players],
+        matches,
+        byes,
+        playoffs: {
+          sf1: { s1: null, s2: null, updatedAt: null, by: '' },
+          sf2: { s1: null, s2: null, updatedAt: null, by: '' },
+          final: { s1: null, s2: null, updatedAt: null, by: '' }
+        }
+      };
+    }
+
+    // Circle-method Round-Robin generator (handles 4-20 players + automatic BYEs)
+    function generateSchedule(players) {
+      const n = players.length;
+      const list = players.map((_, i) => i);
+      const hasBye = n % 2 === 1;
+      if (hasBye) list.push(-1);
+      const total = list.length;
+      const numRounds = total - 1;
+      const matches = {};
+      const byes = {};
+      let counter = 0;
+
+      const arr = [...list];
+      for (let r = 0; r < numRounds; r++) {
+        const roundNum = r + 1;
+        for (let i = 0; i < total / 2; i++) {
+          let p1 = arr[i];
+          let p2 = arr[total - 1 - i];
+          if (p1 === -1 || p2 === -1) {
+            byes['r_' + roundNum] = p1 === -1 ? p2 : p1;
+          } else {
+            if (r % 2 === 1 && i === 0) [p1, p2] = [p2, p1];
+            const id = 'm_' + counter++;
+            matches[id] = {
+              id,
+              round: roundNum,
+              p1,
+              p2,
+              s1: null,
+              s2: null,
+              updatedAt: null,
+              by: ''
+            };
+          }
+        }
+        const last = arr.pop();
+        arr.splice(1, 0, last);
+      }
+      return { matches, byes, numRounds };
+    }
+
+    function normalizeState(raw) {
+      if (!raw || !Array.isArray(raw.players) || raw.players.length < 4) return null;
+      const normalized = {
+        meta: {
+          name: (raw.meta && raw.meta.name) || 'Arrows Qualifier',
+          createdAt: (raw.meta && raw.meta.createdAt) || Date.now(),
+          updatedAt: (raw.meta && raw.meta.updatedAt) || Date.now(),
+          adminPin: (raw.meta && raw.meta.adminPin) || '',
+          playoffLegs: Number(raw.meta && raw.meta.playoffLegs) || 5,
+          numRounds: Number(raw.meta && raw.meta.numRounds) || (raw.players.length % 2 === 0 ? raw.players.length - 1 : raw.players.length)
+        },
+        players: raw.players,
+        matches: {},
+        byes: raw.byes || {},
+        playoffs: {
+          sf1: normalizePlayoffSlot(raw.playoffs && raw.playoffs.sf1),
+          sf2: normalizePlayoffSlot(raw.playoffs && raw.playoffs.sf2),
+          final: normalizePlayoffSlot(raw.playoffs && raw.playoffs.final)
+        }
+      };
+
+      const rawMatches = raw.matches || {};
+      Object.keys(rawMatches).forEach(k => {
+        const m = rawMatches[k];
+        if (!m) return;
+        normalized.matches[k] = {
+          id: m.id || k,
+          round: Number(m.round) || 1,
+          p1: Number(m.p1),
+          p2: Number(m.p2),
+          s1: typeof m.s1 === 'number' ? m.s1 : null,
+          s2: typeof m.s2 === 'number' ? m.s2 : null,
+          updatedAt: m.updatedAt || null,
+          by: m.by || ''
+        };
+      });
+      return normalized;
+    }
+
+    function normalizePlayoffSlot(slot) {
+      if (!slot) return { s1: null, s2: null, updatedAt: null, by: '' };
+      return {
+        s1: typeof slot.s1 === 'number' ? slot.s1 : null,
+        s2: typeof slot.s2 === 'number' ? slot.s2 : null,
+        updatedAt: slot.updatedAt || null,
+        by: slot.by || ''
+      };
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(getStateStorageKey(), JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage save failed', e);
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(getStateStorageKey());
+        if (raw) {
+          const parsed = normalizeState(JSON.parse(raw));
+          if (parsed) return parsed;
+        }
+      } catch (e) {}
+      if (EMBEDDED_STATE) {
+        const parsed = normalizeState(EMBEDDED_STATE);
+        if (parsed) return parsed;
+      }
+      return createDefaultState();
+    }
+
+    // =========================================================================
+    // FIREBASE REALTIME DATABASE REST SYNC
+    // =========================================================================
+    function getCloudBasePath() {
+      return `${cloudConfig.firebaseUrl}/tournaments/${encodeURIComponent(cloudConfig.tournamentId)}`;
+    }
+
+    function setSyncBadge(status, text) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      dot.className = 'dot' + (status === 'live' ? ' live' : status === 'error' ? ' error' : '');
+      label.textContent = text;
+    }
+
+    async function pullFromCloud(silent = false) {
+      if (!cloudConfig.firebaseUrl) {
+        setSyncBadge('local', 'Local Only');
+        return false;
+      }
+      if (isSyncing) return false;
+      isSyncing = true;
+      try {
+        const res = await fetch(`${getCloudBasePath()}.json`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data) {
+          const cloudState = normalizeState(data);
+          if (cloudState) {
+            state = cloudState;
+            draftPlayers = [...state.players];
+            saveLocalState();
+            renderAll();
+          }
+          setSyncBadge('live', 'Cloud Synced');
+          if (!silent) showToast('Synced latest results');
+        } else {
+          await pushFullStateToCloud(true);
+          setSyncBadge('live', 'Cloud Synced');
+          if (!silent) showToast('Created cloud room & synced');
+        }
+        return true;
+      } catch (err) {
+        console.warn('Cloud pull error:', err);
+        setSyncBadge('error', 'Offline / Error');
+        if (!silent) showToast('Cloud sync failed — check Firebase Rules');
+        return false;
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function pushFullStateToCloud(silent = false) {
+      if (!cloudConfig.firebaseUrl) {
+        if (!silent) showToast('Add a Firebase URL in Sync & Setup first');
+        return false;
+      }
+      try {
+        const res = await fetch(`${getCloudBasePath()}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setSyncBadge('live', 'Cloud Synced');
+        if (!silent) showToast('Saved tournament to cloud');
+        return true;
+      } catch (err) {
+        console.warn('Cloud push error:', err);
+        setSyncBadge('error', 'Sync Error');
+        if (!silent) showToast('Could not reach cloud — check Firebase Rules');
+        return false;
+      }
+    }
+
+    async function patchMatchToCloud(type, id, payload) {
+      if (!cloudConfig.firebaseUrl) return;
+      const path = type === 'group'
+        ? `${getCloudBasePath()}/matches/${encodeURIComponent(id)}.json`
+        : `${getCloudBasePath()}/playoffs/${encodeURIComponent(id)}.json`;
+      try {
+        const res = await fetch(path, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        fetch(`${getCloudBasePath()}/meta.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ updatedAt: Date.now() })
+        }).catch(() => {});
+        setSyncBadge('live', 'Cloud Synced');
+      } catch (err) {
+        console.warn('Patch failed:', err);
+        setSyncBadge('error', 'Offline (Local)');
+        showToast('Saved locally — tap Sync when online');
+      }
+    }
+
+    function startPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      if (!cloudConfig.firebaseUrl) return;
+      pollTimer = setInterval(() => {
+        if (!document.hidden && !activeModal) {
+          pullFromCloud(true);
+        }
+      }, 10000);
+    }
+
+    function manualSync() {
+      if (!cloudConfig.firebaseUrl) {
+        switchView('setup');
+        showToast('Add Firebase URL to enable multi-phone sync');
+        return;
+      }
+      pullFromCloud(false);
+    }
+
+    // =========================================================================
+    // STANDINGS & PLAYOFF LOGIC
+    // =========================================================================
+    function computeStandings() {
+      const rows = state.players.map((name, idx) => ({
+        idx, name, p: 0, w: 0, l: 0, lf: 0, la: 0, ld: 0
+      }));
+      const h2h = {};
+
+      Object.values(state.matches).forEach(m => {
+        if (m.s1 === null || m.s2 === null) return;
+        const r1 = rows[m.p1];
+        const r2 = rows[m.p2];
+        if (!r1 || !r2) return;
+        r1.p++; r2.p++;
+        r1.lf += m.s1; r1.la += m.s2;
+        r2.lf += m.s2; r2.la += m.s1;
+        if (m.s1 > m.s2) {
+          r1.w++; r2.l++;
+          h2h[`${m.p1}_${m.p2}`] = m.p1;
+          h2h[`${m.p2}_${m.p1}`] = m.p1;
+        } else {
+          r2.w++; r1.l++;
+          h2h[`${m.p1}_${m.p2}`] = m.p2;
+          h2h[`${m.p2}_${m.p1}`] = m.p2;
+        }
+      });
+
+      rows.forEach(r => { r.ld = r.lf - r.la; });
+
+      rows.sort((a, b) => {
+        if (b.w !== a.w) return b.w - a.w;
+        if (b.lf !== a.lf) return b.lf - a.lf;
+        if (b.ld !== a.ld) return b.ld - a.ld;
+        const winner = h2h[`${a.idx}_${b.idx}`];
+        if (winner === a.idx) return -1;
+        if (winner === b.idx) return 1;
+        return a.name.localeCompare(b.name);
+      });
+
+      return rows;
+    }
+
+    function getMatchCounts() {
+      const all = Object.values(state.matches);
+      const done = all.filter(m => m.s1 !== null && m.s2 !== null).length;
+      return { total: all.length, done };
+    }
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatTime(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' +
+        d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderHeader() {
+      const { total, done } = getMatchCounts();
+      document.getElementById('hdr-title').textContent = state.meta.name;
+      document.title = state.meta.name + ' — Darts League';
+      document.getElementById('hdr-sub').textContent = `Best of 5 · ${done} / ${total} Matches Played`;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    }
+
+    function renderFilterDropdowns() {
+      const pSel = document.getElementById('filter-player');
+      const rSel = document.getElementById('filter-round');
+      const prevP = pSel.value;
+      const prevR = rSel.value;
+
+      pSel.innerHTML = '<option value="all">All Players</option>' +
+        state.players.map((p, i) => `<option value="${i}">${esc(p)}</option>`).join('');
+      if ([...pSel.options].some(o => o.value === prevP)) pSel.value = prevP;
+
+      const rounds = state.meta.numRounds || 1;
+      let rHtml = '<option value="all">All Rounds</option>';
+      for (let r = 1; r <= rounds; r++) {
+        rHtml += `<option value="${r}">Round ${r}</option>`;
+      }
+      rSel.innerHTML = rHtml;
+      if ([...rSel.options].some(o => o.value === prevR)) rSel.value = prevR;
+    }
+
+    function setStatusFilter(val) {
+      statusFilter = val;
+      document.querySelectorAll('.pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === val);
+      });
+      renderMatches();
+    }
+
+    function renderMatches() {
+      const container = document.getElementById('matches-list');
+      const playerFilter = document.getElementById('filter-player').value;
+      const roundFilter = document.getElementById('filter-round').value;
+
+      const matchesByRound = {};
+      Object.values(state.matches).forEach(m => {
+        const isDone = m.s1 !== null && m.s2 !== null;
+        if (statusFilter === 'pending' && isDone) return;
+        if (statusFilter === 'done' && !isDone) return;
+        if (playerFilter !== 'all' && String(m.p1) !== playerFilter && String(m.p2) !== playerFilter) return;
+        if (roundFilter !== 'all' && String(m.round) !== roundFilter) return;
+        if (!matchesByRound[m.round]) matchesByRound[m.round] = [];
+        matchesByRound[m.round].push(m);
+      });
+
+      const roundNums = Object.keys(matchesByRound).map(Number).sort((a, b) => a - b);
+      if (roundNums.length === 0) {
+        container.innerHTML = '<div class="empty-state">No matches match the current filter.</div>';
+        return;
+      }
+
+      let html = '';
+      roundNums.forEach(r => {
+        const byeIdx = state.byes ? state.byes['r_' + r] : undefined;
+        const byeName = (typeof byeIdx === 'number' && state.players[byeIdx]) ? state.players[byeIdx] : null;
+        html += `<div class="round-header"><span>Round ${r}</span>${byeName ? `<span class="bye-tag">BYE: ${esc(byeName)}</span>` : ''}</div>`;
+
+        matchesByRound[r].forEach(m => {
+          const p1Name = state.players[m.p1] || 'TBD';
+          const p2Name = state.players[m.p2] || 'TBD';
+          const isDone = m.s1 !== null && m.s2 !== null;
+          const p1Win = isDone && m.s1 > m.s2;
+          const p2Win = isDone && m.s2 > m.s1;
+
+          const scoreHtml = isDone
+            ? `<div class="score-box">${m.s1} - ${m.s2}</div>`
+            : `<div class="score-box pending">Tap Score</div>`;
+
+          const metaText = isDone
+            ? `<div class="match-meta"><span>${m.by ? 'By ' + esc(m.by) : 'Completed'}</span><span>${formatTime(m.updatedAt)}</span></div>`
+            : '';
+
+          html += `
+            <div class="match-card ${isDone ? 'done' : ''}" onclick="openGroupScoreModal('${esc(m.id)}')">
+              <div class="match-row">
+                <div class="player-name ${p1Win ? 'winner' : ''}">${esc(p1Name)}</div>
+                ${scoreHtml}
+                <div class="player-name right ${p2Win ? 'winner' : ''}">${esc(p2Name)}</div>
+              </div>
+              ${metaText}
+            </div>`;
+        });
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderTable() {
+      const standings = computeStandings();
+      const tbody = document.getElementById('table-body');
+      tbody.innerHTML = standings.map((r, i) => {
+        const diffStr = r.ld > 0 ? `+${r.ld}` : `${r.ld}`;
+        const diffCls = r.ld > 0 ? 'pos-diff' : r.ld < 0 ? 'neg-diff' : '';
+        return `
+          <tr class="${i < 4 ? 'qualifies' : ''}">
+            <td class="pos-num">${i + 1}</td>
+            <td class="col-player"><strong>${esc(r.name)}</strong></td>
+            <td>${r.p}</td>
+            <td class="wins-col">${r.w}</td>
+            <td>${r.l}</td>
+            <td>${r.lf}</td>
+            <td>${r.la}</td>
+            <td class="${diffCls}">${diffStr}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderPlayoffs() {
+      const standings = computeStandings();
+      const { total, done } = getMatchCounts();
+      const legs = state.meta.playoffLegs || 5;
+      document.getElementById('playoff-format').value = String(legs);
+
+      const noteEl = document.getElementById('playoff-status-note');
+      if (done < total) {
+        noteEl.textContent = `Live preview based on current standings (${total - done} group matches left). Tap any playoff match when ready to record scores.`;
+      } else {
+        noteEl.textContent = 'Group stage complete! Tap the Semi-Finals and Final below to enter results.';
+      }
+
+      const top4 = standings.slice(0, 4);
+      const p1 = top4[0]?.name || '1st Place';
+      const p2 = top4[1]?.name || '2nd Place';
+      const p3 = top4[2]?.name || '3rd Place';
+      const p4 = top4[3]?.name || '4th Place';
+
+      const sf1 = state.playoffs.sf1;
+      const sf2 = state.playoffs.sf2;
+      const fin = state.playoffs.final;
+
+      const sf1Winner = (sf1.s1 !== null && sf1.s2 !== null) ? (sf1.s1 > sf1.s2 ? p1 : p4) : 'Winner SF1';
+      const sf2Winner = (sf2.s1 !== null && sf2.s2 !== null) ? (sf2.s1 > sf2.s2 ? p2 : p3) : 'Winner SF2';
+      const champion = (fin.s1 !== null && fin.s2 !== null && sf1Winner !== 'Winner SF1' && sf2Winner !== 'Winner SF2')
+        ? (fin.s1 > fin.s2 ? sf1Winner : sf2Winner)
+        : null;
+
+      function slotHtml(slotId, label, aName, bName, slot, enabled = true) {
+        const isDone = slot.s1 !== null && slot.s2 !== null;
+        const aWin = isDone && slot.s1 > slot.s2;
+        const bWin = isDone && slot.s2 > slot.s1;
+        const clickAttr = enabled ? `onclick="openPlayoffScoreModal('${slotId}', ${JSON.stringify(aName).replace(/"/g, '&quot;')}, ${JSON.stringify(bName).replace(/"/g, '&quot;')})"` : '';
+        return `
+          <div class="bracket-match" style="cursor:${enabled ? 'pointer' : 'default'};" ${clickAttr}>
+            <div class="bracket-label">
+              <span>${label}</span>
+              <span>Best of ${legs}</span>
+            </div>
+            <div class="match-row">
+              <div class="player-name ${aWin ? 'winner' : ''}">${esc(aName)}</div>
+              <div class="score-box ${isDone ? '' : 'pending'}">${isDone ? `${slot.s1} - ${slot.s2}` : (enabled ? 'Tap Score' : 'TBD')}</div>
+              <div class="player-name right ${bWin ? 'winner' : ''}">${esc(bName)}</div>
+            </div>
+          </div>`;
+      }
+
+      const finalReady = sf1Winner !== 'Winner SF1' && sf2Winner !== 'Winner SF2';
+      let html = '';
+      html += slotHtml('sf1', 'Semi-Final 1 (#1 vs #4)', p1, p4, sf1, true);
+      html += slotHtml('sf2', 'Semi-Final 2 (#2 vs #3)', p2, p3, sf2, true);
+      html += slotHtml('final', 'Grand Final', sf1Winner, sf2Winner, fin, finalReady);
+
+      if (champion) {
+        html += `
+          <div class="champ-banner">
+            <div class="trophy">🏆</div>
+            <div class="muted">TOURNAMENT CHAMPION</div>
+            <div class="champ-name">${esc(champion)}</div>
+          </div>`;
+      }
+
+      document.getElementById('playoffs-container').innerHTML = html;
+    }
+
+    function renderSetup() {
+      document.getElementById('cfg-fb-url').value = cloudConfig.firebaseUrl;
+      document.getElementById('cfg-room-id').value = cloudConfig.tournamentId;
+      document.getElementById('cfg-user-name').value = localStorage.getItem(USER_KEY) || '';
+      document.getElementById('setup-title').value = state.meta.name;
+      document.getElementById('setup-pin').value = state.meta.adminPin || '';
+      renderDraftPlayers();
+    }
+
+    function renderDraftPlayers() {
+      document.getElementById('draft-count').textContent = `${draftPlayers.length} / 20 players (min 4)`;
+      const list = document.getElementById('draft-players-list');
+      list.innerHTML = draftPlayers.map((p, i) => `
+        <div class="player-edit-item">
+          <span>${i + 1}. ${esc(p)}</span>
+          <button class="icon-btn" onclick="removeDraftPlayer(${i})" title="Remove">✕</button>
+        </div>`).join('');
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderFilterDropdowns();
+      renderMatches();
+      renderTable();
+      renderPlayoffs();
+    }
+
+    // =========================================================================
+    // NAVIGATION
+    // =========================================================================
+    function switchView(viewName) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === viewName);
+      });
+      if (viewName === 'setup') renderSetup();
+      if (viewName === 'table') renderTable();
+      if (viewName === 'playoffs') renderPlayoffs();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // =========================================================================
+    // ONE-TAP SCORE MODAL
+    // =========================================================================
+    function openGroupScoreModal(matchId) {
+      const m = state.matches[matchId];
+      if (!m) return;
+      openScoreModal({
+        type: 'group',
+        id: matchId,
+        label: `Round ${m.round} · Best of 5`,
+        p1Name: state.players[m.p1],
+        p2Name: state.players[m.p2],
+        targetLegs: 3,
+        curS1: m.s1,
+        curS2: m.s2
+      });
+    }
+
+    function openPlayoffScoreModal(slotId, p1Name, p2Name) {
+      const slot = state.playoffs[slotId];
+      const legs = state.meta.playoffLegs || 5;
+      const targetLegs = Math.ceil(legs / 2);
+      const titles = { sf1: 'Semi-Final 1', sf2: 'Semi-Final 2', final: 'Grand Final' };
+      openScoreModal({
+        type: 'playoff',
+        id: slotId,
+        label: `${titles[slotId]} · Best of ${legs}`,
+        p1Name,
+        p2Name,
+        targetLegs,
+        curS1: slot.s1,
+        curS2: slot.s2
+      });
+    }
+
+    function openScoreModal(cfg) {
+      activeModal = cfg;
+      document.getElementById('modal-round-label').textContent = cfg.label;
+      document.getElementById('modal-p1').textContent = cfg.p1Name;
+      document.getElementById('modal-p2').textContent = cfg.p2Name;
+      document.getElementById('modal-p1-win-label').textContent = `${cfg.p1Name} Wins`;
+      document.getElementById('modal-p2-win-label').textContent = `${cfg.p2Name} Wins`;
+      document.getElementById('modal-entered-by').value = localStorage.getItem(USER_KEY) || '';
+
+      const p1Grid = document.getElementById('modal-p1-btns');
+      const p2Grid = document.getElementById('modal-p2-btns');
+      p1Grid.innerHTML = '';
+      p2Grid.innerHTML = '';
+
+      for (let loser = 0; loser < cfg.targetLegs; loser++) {
+        const sel1 = cfg.curS1 === cfg.targetLegs && cfg.curS2 === loser ? 'selected' : '';
+        p1Grid.innerHTML += `<button class="tap-score ${sel1}" onclick="submitModalScore(${cfg.targetLegs}, ${loser})">${cfg.targetLegs} - ${loser}</button>`;
+
+        const sel2 = cfg.curS2 === cfg.targetLegs && cfg.curS1 === loser ? 'selected' : '';
+        p2Grid.innerHTML += `<button class="tap-score ${sel2}" onclick="submitModalScore(${loser}, ${cfg.targetLegs})">${loser} - ${cfg.targetLegs}</button>`;
+      }
+
+      document.getElementById('modal-clear-btn').style.visibility = (cfg.curS1 !== null) ? 'visible' : 'hidden';
+      document.getElementById('score-modal').classList.add('open');
+    }
+
+    function closeScoreModal() {
+      activeModal = null;
+      document.getElementById('score-modal').classList.remove('open');
+    }
+
+    function submitModalScore(s1, s2) {
+      if (!activeModal) return;
+      const by = document.getElementById('modal-entered-by').value.trim();
+      if (by) {
+        try { localStorage.setItem(USER_KEY, by); } catch (e) {}
+      }
+      const now = Date.now();
+      const { type, id } = activeModal;
+
+      if (type === 'group') {
+        state.matches[id].s1 = s1;
+        state.matches[id].s2 = s2;
+        state.matches[id].updatedAt = now;
+        state.matches[id].by = by;
+      } else {
+        state.playoffs[id].s1 = s1;
+        state.playoffs[id].s2 = s2;
+        state.playoffs[id].updatedAt = now;
+        state.playoffs[id].by = by;
+      }
+
+      state.meta.updatedAt = now;
+      saveLocalState();
+      closeScoreModal();
+      renderAll();
+      showToast(`Saved ${s1} - ${s2}`);
+      patchMatchToCloud(type, id, { s1, s2, updatedAt: now, by });
+    }
+
+    function clearModalScore() {
+      if (!activeModal) return;
+      const { type, id } = activeModal;
+      const now = Date.now();
+      if (type === 'group') {
+        state.matches[id].s1 = null;
+        state.matches[id].s2 = null;
+        state.matches[id].updatedAt = null;
+        state.matches[id].by = '';
+      } else {
+        state.playoffs[id].s1 = null;
+        state.playoffs[id].s2 = null;
+        state.playoffs[id].updatedAt = null;
+        state.playoffs[id].by = '';
+      }
+      state.meta.updatedAt = now;
+      saveLocalState();
+      closeScoreModal();
+      renderAll();
+      showToast('Score cleared');
+      patchMatchToCloud(type, id, { s1: null, s2: null, updatedAt: null, by: '' });
+    }
+
+    function changePlayoffFormat(val) {
+      const legs = Number(val) || 5;
+      state.meta.playoffLegs = legs;
+      state.meta.updatedAt = Date.now();
+      saveLocalState();
+      renderPlayoffs();
+      if (cloudConfig.firebaseUrl) {
+        fetch(`${getCloudBasePath()}/meta.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ playoffLegs: legs, updatedAt: state.meta.updatedAt })
+        }).catch(() => {});
+      }
+    }
+
+    // =========================================================================
+    // SETUP, ADMIN PIN & CLOUD CONTROLS
+    // =========================================================================
+    function checkAdminPin() {
+      if (!state.meta.adminPin) return true;
+      const entered = prompt('Enter Admin PIN to make this change:');
+      if (entered === null) return false;
+      if (entered.trim() !== state.meta.adminPin) {
+        showToast('Incorrect Admin PIN');
+        return false;
+      }
+      return true;
+    }
+
+    function addDraftPlayer() {
+      const inp = document.getElementById('new-player-input');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (draftPlayers.length >= 20) {
+        showToast('Maximum 20 players reached');
+        return;
+      }
+      if (draftPlayers.some(p => p.toLowerCase() === name.toLowerCase())) {
+        showToast('Player already added');
+        return;
+      }
+      draftPlayers.push(name);
+      inp.value = '';
+      renderDraftPlayers();
+    }
+
+    function removeDraftPlayer(idx) {
+      draftPlayers.splice(idx, 1);
+      renderDraftPlayers();
+    }
+
+    async function generateNewTournament() {
+      if (!checkAdminPin()) return;
+      if (draftPlayers.length < 4 || draftPlayers.length > 20) {
+        showToast('You need between 4 and 20 players');
+        return;
+      }
+      const { done } = getMatchCounts();
+      if (done > 0 && !confirm('Start a new league? This replaces all existing scores in this room.')) {
+        return;
+      }
+      const title = document.getElementById('setup-title').value.trim() || 'Arrows Qualifier';
+      const pin = document.getElementById('setup-pin').value.trim();
+      state = buildTournamentObject(title, draftPlayers, pin);
+      saveLocalState();
+      renderAll();
+      if (cloudConfig.firebaseUrl) {
+        await pushFullStateToCloud(false);
+      } else {
+        showToast('New league generated!');
+      }
+      switchView('matches');
+    }
+
+    async function clearAllScores() {
+      if (!checkAdminPin()) return;
+      if (!confirm('Reset every match and playoff score back to unplayed?')) return;
+      Object.values(state.matches).forEach(m => {
+        m.s1 = null; m.s2 = null; m.updatedAt = null; m.by = '';
+      });
+      ['sf1', 'sf2', 'final'].forEach(k => {
+        state.playoffs[k] = { s1: null, s2: null, updatedAt: null, by: '' };
+      });
+      state.meta.updatedAt = Date.now();
+      saveLocalState();
+      renderAll();
+      if (cloudConfig.firebaseUrl) {
+        await pushFullStateToCloud(false);
+      } else {
+        showToast('All scores reset');
+      }
+    }
+
+    async function saveCloudConfig() {
+      const fbUrl = sanitizeFbUrl(document.getElementById('cfg-fb-url').value);
+      const roomId = sanitizeRoomId(document.getElementById('cfg-room-id').value);
+      const userName = document.getElementById('cfg-user-name').value.trim();
+
+      if (userName) localStorage.setItem(USER_KEY, userName);
+      cloudConfig = { firebaseUrl: fbUrl, tournamentId: roomId };
+      localStorage.setItem(CFG_KEY, JSON.stringify(cloudConfig));
+
+      if (fbUrl) {
+        startPolling();
+        await pullFromCloud(false);
+      } else {
+        if (pollTimer) clearInterval(pollTimer);
+        setSyncBadge('local', 'Local Only');
+        showToast('Switched to Local Only mode');
+      }
+    }
+
+    async function pushLocalToCloud() {
+      if (!checkAdminPin()) return;
+      await pushFullStateToCloud(false);
+    }
+
+    function copyShareLink() {
+      const base = window.location.origin + window.location.pathname;
+      const url = cloudConfig.firebaseUrl
+        ? `${base}?db=${encodeURIComponent(cloudConfig.firebaseUrl)}&id=${encodeURIComponent(cloudConfig.tournamentId)}`
+        : window.location.href;
+      copyText(url, 'Player link copied — send to group chat!');
+    }
+
+    function copyWhatsAppTable() {
+      const standings = computeStandings();
+      const { done, total } = getMatchCounts();
+      let lines = [`🎯 *${state.meta.name}* (${done}/${total} played)`, ''];
+      standings.forEach((r, i) => {
+        const badge = i < 4 ? '🟢' : '⚪';
+        const ld = r.ld >= 0 ? `+${r.ld}` : `${r.ld}`;
+        lines.push(`${badge} ${i + 1}. ${r.name} — ${r.w}W ${r.l}L (${r.lf} LF, ${ld} LD)`);
+      });
+      copyText(lines.join('\n'), 'League summary copied!');
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(successMsg);
+    }
+
+    // =========================================================================
+    // EXPORT UPDATED STANDALONE HTML & JSON BACKUP
+    // =========================================================================
+    function downloadUpdatedHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      ['matches-list', 'table-body', 'playoffs-container', 'draft-players-list'].forEach(id => {
+        const el = clone.querySelector('#' + id);
+        if (el) el.innerHTML = '';
+      });
+      const modal = clone.querySelector('#score-modal');
+      if (modal) modal.classList.remove('open');
+      const toast = clone.querySelector('#toast');
+      if (toast) { toast.classList.remove('show'); toast.textContent = ''; }
+
+      let html = '<!DOCTYPE html>\n' + clone.outerHTML;
+
+      const sStart = '/*__EMBEDDED_STATE_' + 'START__*/';
+      const sEnd = '/*__EMBEDDED_STATE_' + 'END__*/';
+      const sRegex = new RegExp(escapeRegex(sStart) + '[\\s\\S]*?' + escapeRegex(sEnd));
+      const safeStateJson = JSON.stringify(state).replace(/<\/script/gi, '<\\/script');
+      html = html.replace(sRegex, sStart + safeStateJson + sEnd);
+
+      const cStart = '/*__CLOUD_CONFIG_' + 'START__*/';
+      const cEnd = '/*__CLOUD_CONFIG_' + 'END__*/';
+      const cRegex = new RegExp(escapeRegex(cStart) + '[\\s\\S]*?' + escapeRegex(cEnd));
+      const safeCfgJson = JSON.stringify(cloudConfig).replace(/<\/script/gi, '<\\/script');
+      html = html.replace(cRegex, cStart + safeCfgJson + cEnd);
+
+      triggerDownload(html, 'index.html', 'text/html');
+      showToast('Downloaded updated index.html!');
+    }
+
+    function escapeRegex(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function exportJson() {
+      const slug = state.meta.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'darts-league';
+      triggerDownload(JSON.stringify(state, null, 2), `${slug}-backup.json`, 'application/json');
+      showToast('JSON backup exported');
+    }
+
+    function importJson(evt) {
+      if (!checkAdminPin()) { evt.target.value = ''; return; }
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = normalizeState(JSON.parse(e.target.result));
+          if (!parsed) throw new Error('Invalid format');
+          state = parsed;
+          draftPlayers = [...state.players];
+          saveLocalState();
+          renderAll();
+          renderSetup();
+          if (cloudConfig.firebaseUrl) await pushFullStateToCloud(false);
+          else showToast('Tournament imported!');
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+        evt.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    // =========================================================================
+    // TOAST & BOOTSTRAP
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && cloudConfig.firebaseUrl && !activeModal) {
+        pullFromCloud(true);
+      }
+    });
+
+    (function init() {
+      state = loadLocalState();
+      draftPlayers = [...state.players];
+      renderAll();
+      if (cloudConfig.firebaseUrl) {
+        pullFromCloud(true);
+        startPolling();
+      } else {
+        setSyncBadge('local', 'Local Only');
+      }
+    })();
+  </script>
+</body>
+</html>
